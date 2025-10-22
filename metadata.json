@@ -1,0 +1,5 @@
+{
+  "name": "note記事作成AI",
+  "description": "キーワードの検索上位結果を分析し、ユーザーが『note』プラットフォーム向けの高品質でSEOを意識した記事を効率的に生成するのを支援するAI搭載ツールです。",
+  "requestFramePermissions": []
+}
