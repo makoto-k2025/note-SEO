@@ -1,9 +1,11 @@
-import React, { useState, useCallback } from 'react';
+
+import React, { useState, useCallback, useEffect } from 'react';
 import { Header } from './components/Header';
 import { KeywordInput } from './components/KeywordInput';
 import { ArticleDisplay } from './components/ArticleDisplay';
 import { Loader } from './components/Loader';
 import { Disclaimer } from './components/Disclaimer';
+import { SavedArticles } from './components/SavedArticles';
 import { type Article, type Source } from './types';
 import { generateSeoArticle } from './services/geminiService';
 
@@ -11,8 +13,21 @@ const App: React.FC = () => {
   const [keyword, setKeyword] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [article, setArticle] = useState<Article | null>(null);
+  const [savedArticles, setSavedArticles] = useState<Article[]>([]);
   const [sources, setSources] = useState<Source[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedItems = localStorage.getItem('savedArticles');
+      if (savedItems) {
+        setSavedArticles(JSON.parse(savedItems));
+      }
+    } catch (e) {
+      console.error('Failed to parse saved articles from localStorage:', e);
+      localStorage.removeItem('savedArticles');
+    }
+  }, []);
 
   const handleGenerate = useCallback(async () => {
     if (!keyword.trim()) {
@@ -36,6 +51,31 @@ const App: React.FC = () => {
       setIsLoading(false);
     }
   }, [keyword]);
+
+  const handleSaveArticle = useCallback(() => {
+    if (article && !article.id) {
+      const articleToSave = { ...article, id: Date.now().toString() };
+      const newSavedArticles = [articleToSave, ...savedArticles];
+      setSavedArticles(newSavedArticles);
+      setArticle(articleToSave);
+      localStorage.setItem('savedArticles', JSON.stringify(newSavedArticles));
+    }
+  }, [article, savedArticles]);
+
+  const handleLoadArticle = useCallback((articleToLoad: Article) => {
+    setArticle(articleToLoad);
+    setSources([]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleDeleteArticle = useCallback((idToDelete: string) => {
+    const newSavedArticles = savedArticles.filter(a => a.id !== idToDelete);
+    setSavedArticles(newSavedArticles);
+    localStorage.setItem('savedArticles', JSON.stringify(newSavedArticles));
+    if (article?.id === idToDelete) {
+      setArticle(null);
+    }
+  }, [article, savedArticles]);
 
   return (
     <div className="min-h-screen bg-slate-100 font-sans text-slate-800">
@@ -63,9 +103,20 @@ const App: React.FC = () => {
         <div className="max-w-3xl mx-auto mt-8">
           {isLoading && <Loader />}
           {article && !isLoading && (
-            <ArticleDisplay article={article} sources={sources} />
+            <ArticleDisplay
+              article={article}
+              sources={sources}
+              onSave={handleSaveArticle}
+              isSaved={!!article.id}
+            />
           )}
         </div>
+
+        <SavedArticles
+          articles={savedArticles}
+          onLoad={handleLoadArticle}
+          onDelete={handleDeleteArticle}
+        />
 
         <Disclaimer />
       </main>

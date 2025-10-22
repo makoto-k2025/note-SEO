@@ -52,7 +52,14 @@ export async function generateSeoArticle(keyword: string): Promise<{ article: Ar
     .filter((web): web is { uri: string; title: string } => !!web?.uri) || [];
 
   // Step 2: Generate Eyecatch Image
-  const imageGenerationPrompt = `A high-quality, visually appealing blog post cover image (eyecatch) for a Japanese article titled: "${parsedArticle.title}". The style should be clean, professional, and slightly abstract to represent technology and creativity.`;
+  const imageGenerationPrompt = `
+    Create a cover image for a blog post titled "${parsedArticle.title}".
+    Follow these strict requirements:
+    - Style: Simple, minimalist, line art.
+    - Background: Solid white.
+    - Color Palette: Use only tones (shades and tints) of a single PANTONE color.
+    - Text: Any text included must be in English only.
+  `;
   
   const imageResponse = await ai.models.generateImages({
     model: 'imagen-4.0-generate-001',

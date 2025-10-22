@@ -1,11 +1,15 @@
+
 import React, { useState, useCallback } from 'react';
 import { type Article, type Source } from '../types';
 import { ClipboardIcon } from './icons/ClipboardIcon';
 import { DownloadIcon } from './icons/DownloadIcon';
+import { SaveIcon } from './icons/SaveIcon';
 
 interface ArticleDisplayProps {
   article: Article;
   sources: Source[];
+  onSave: () => void;
+  isSaved: boolean;
 }
 
 // Helper to render markdown-like content
@@ -26,7 +30,7 @@ const ContentRenderer: React.FC<{ content: string }> = ({ content }) => {
 };
 
 
-export const ArticleDisplay: React.FC<ArticleDisplayProps> = ({ article, sources }) => {
+export const ArticleDisplay: React.FC<ArticleDisplayProps> = ({ article, sources, onSave, isSaved }) => {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
 
   const handleCopy = useCallback(() => {
@@ -50,6 +54,14 @@ export const ArticleDisplay: React.FC<ArticleDisplayProps> = ({ article, sources
     <div className="bg-white rounded-2xl shadow-lg animate-fade-in-up">
       <div className="p-6 md:p-8">
         <div className="flex justify-end gap-3 mb-4">
+          <button
+            onClick={onSave}
+            disabled={isSaved}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 disabled:bg-green-100 disabled:text-green-700 disabled:cursor-default transition-colors"
+          >
+            <SaveIcon className="w-4 h-4" />
+            {isSaved ? '保存済み' : '記事を保存'}
+          </button>
           <button
             onClick={handleCopy}
             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
